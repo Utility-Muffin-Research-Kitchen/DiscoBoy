@@ -30,6 +30,8 @@ FFMPEG_OUT="$DISCOBOY_DIR/build/xylem/ffmpeg" \
 FFMPEG_LABEL="Xylem" \
   "$SCRIPT_DIR/build-mlp1-ffmpeg.sh"
 
+# Made here, not by the container, which on Linux would own it as root
+mkdir -p "$DISCOBOY_DIR/build/$PLATFORM"
 echo "=== Building Disco Boy for $PLATFORM ==="
 docker run --rm \
   -v "$DISCOBOY_DIR":/workspace/DiscoBoy \
