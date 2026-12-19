@@ -7,7 +7,7 @@ PLATFORM="${PLATFORM:-@BOARD@}"
 if [ -n "${UMRK_ENV_FILE:-}" ] && [ -f "$UMRK_ENV_FILE" ]; then
   . "$UMRK_ENV_FILE"
 else
-  for root in "${SDCARD_PATH:-/mnt/sdcard}" /mnt/sdcard /media/sdcard1; do
+  for root in "${SDCARD_PATH:-/mnt/sdcard}" /mnt/sdcard; do
     env_sh="$root/.system/leaf/platforms/$PLATFORM/launcher/env.sh"
     if [ -f "$env_sh" ]; then . "$env_sh"; break; fi
   done
