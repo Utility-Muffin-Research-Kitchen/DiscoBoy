@@ -5,10 +5,12 @@
 [![License: MIT](https://img.shields.io/github/license/Utility-Muffin-Research-Kitchen/DiscoBoy?color=7FB069&labelColor=0F160E)](LICENSE)
 ![Platform: Miniloong Pocket 1](https://img.shields.io/badge/platform-Miniloong%20Pocket%201-7FB069?labelColor=0F160E)
 
-A music player for [Leaf](https://github.com/Utility-Muffin-Research-Kitchen), the
-custom firmware for the Miniloong Pocket 1. Native [Catastrophe](https://github.com/Utility-Muffin-Research-Kitchen)
-app, packaged as a Leaf `.pak`. Named after the Frank Zappa track, to match the
-Leaf / UMRK naming DNA.
+A music player for [Leaf](https://github.com/Utility-Muffin-Research-Kitchen) on
+the Miniloong Pocket 1 (`mlp1` on stock firmware, `mlp1-xylem` on Leaf 1.0) and
+the Anbernic RG DS Plus (`rgdsplus-xylem` on Leaf 1.0). Native
+[Catastrophe](https://github.com/Utility-Muffin-Research-Kitchen) app, packaged
+as a Leaf `.pak`. Named after the Frank Zappa track, to match the Leaf / UMRK
+naming DNA.
 
 ## What it does
 
@@ -25,10 +27,12 @@ either way:
 - **Pak Rat (on-device):** press **Menu**, open **Actions -> Pak Rat**, choose
   **Disco Boy**, and install over Wi-Fi. It shows up in your **Apps** tab when the
   install finishes.
-- **Manually:** download `DiscoBoy.pak.zip` from the
-  [latest release](https://github.com/Utility-Muffin-Research-Kitchen/DiscoBoy/releases/latest),
-  unzip it, copy the `DiscoBoy.pak` folder into `Apps/mlp1/` on your SD card, and run
-  **System -> Rescan Library**.
+- **Manually:** download the archive for your device from the
+  [latest release](https://github.com/Utility-Muffin-Research-Kitchen/DiscoBoy/releases/latest)
+  (`DiscoBoy.pak.zip` for stock `mlp1`, `DiscoBoy.mlp1-xylem.pak.zip` for
+  `mlp1-xylem`, or `DiscoBoy.rgdsplus-xylem.pak.zip` for `rgdsplus-xylem`),
+  unzip it, copy the `DiscoBoy.pak` folder into `Apps/<board>/` on your SD card,
+  and run **System -> Rescan Library**.
 
 Put music under `Music/` on either SD card (see [Music location](#music-location)).
 
@@ -64,11 +68,11 @@ LoongOS 1.3, which has FFmpeg 4.4 in `/usr/lib`, and 1.4, which replaced it with
 6.1. Tags, duration, and embedded art for those formats also come from FFmpeg.
 
 Output is **libasound (ALSA) direct**, not SDL audio: a playback thread streams
-decoded S16 frames to a pcm. The device follows Leaf's live `audio_output`:
-`BLUETOOTH` opens the BlueALSA `bluealsa` pcm (A2DP straight to the headset), and
-anything else opens ALSA `default` (PulseAudio -> speaker). This mirrors how the
-RetroArch runner routes game audio, and Disco Boy re-routes live when you plug in a
-jack or (dis)connect Bluetooth.
+decoded S16 frames to a pcm. On stock `mlp1`, the device follows Leaf's live
+`audio_output`: `BLUETOOTH` opens the BlueALSA `bluealsa` pcm (A2DP straight to
+the headset), and anything else opens ALSA `default` (PulseAudio -> speaker). On
+Xylem (`mlp1-xylem` and `rgdsplus-xylem`), every output goes through ALSA
+`default` into PulseAudio, including Bluetooth headphones.
 
 ## Controls
 
@@ -127,26 +131,35 @@ scan. Before tags are in, the Artists view falls back to the grandparent folder 
 
 ## Build
 
-Cross-compiled for the MLP1 in the shared toolchain container, with `DiscoBoy`,
-`Catastrophe`, and `Jawaka` as sibling checkouts:
+Build any single platform package with Docker:
 
 ```sh
 make package-platform PLATFORM=mlp1
-# -> build/mlp1/package/DiscoBoy.pak
+make package-platform PLATFORM=mlp1-xylem
+make package-platform PLATFORM=rgdsplus-xylem
 ```
 
-`make mlp1` just builds the binary (`ports/mlp1/pak/bin/discoboy`); `package-mlp1`
-assembles the staged pak from `pak/` + the binary. Leaf wires app packaging through
-its own root `make package-platform` / `make stage-app APP=DiscoBoy DEVICE=mlp1`.
+Each command stages `build/<platform>/package/DiscoBoy.pak`. Run
+`make dist-pakrat` to build all three ZIP archives under `dist/` with
+`dist/SHA256SUMS`.
+
+- The stock `mlp1` build uses `mlp1-toolchain` and expects sibling `DiscoBoy`,
+  `Catastrophe`, and `Jawaka` checkouts. `make mlp1` builds the binary
+  (`ports/mlp1/pak/bin/discoboy`) and `make package-smoke` validates it.
+- The Xylem builds (`mlp1-xylem` and `rgdsplus-xylem`) use the pinned
+  `XYLEM_IMAGE` and fetch the pinned Catastrophe commit into `build/deps/`
+  unless you set `XYLEM_CATASTROPHE_DIR`. Shared code and the bundled FFmpeg
+  4.4.8 libraries build once into `build/xylem/` and package into both boards.
+  Run `make package-smoke-xylem` or `make package-smoke-all` to validate them.
 
 The FFmpeg fallback compiles against vendored FFmpeg 4.4 public headers
 (`third_party/ffmpeg/include`) and links against small SONAME stub libraries
-(`third_party/ffmpeg/stub`). `scripts/build-mlp1-ffmpeg.sh` (run by `make mlp1`)
-fetches the pinned FFmpeg 4.4.8 release, checks its SHA-256, and builds the shared
-libraries in the toolchain container with `ports/mlp1/build-ffmpeg.sh`; the result
-is cached in `build/mlp1/ffmpeg/` and packaged into the pak's `lib/`, which the
-binary finds through its `$ORIGIN/../lib` RUNPATH. `scripts/make-record-placeholder.py`
-regenerates the vinyl no-art placeholder.
+(`third_party/ffmpeg/stub`). `scripts/build-mlp1-ffmpeg.sh` fetches the pinned
+FFmpeg 4.4.8 release, checks its SHA-256, and builds the shared libraries in
+the toolchain container with `ports/mlp1/build-ffmpeg.sh`. The result is cached
+in `build/mlp1/ffmpeg/` for stock `mlp1` and `build/xylem/ffmpeg/` for Xylem,
+then packaged into the pak's `lib/` and found through `$ORIGIN/../lib`.
+`scripts/make-record-placeholder.py` regenerates the vinyl no-art placeholder.
 
 ## Credits
 

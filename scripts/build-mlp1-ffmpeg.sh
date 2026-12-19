@@ -15,7 +15,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-IMAGE="${MLP1_TOOLCHAIN_IMAGE:-ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain:latest}"
+IMAGE="${FFMPEG_IMAGE:-${MLP1_TOOLCHAIN_IMAGE:-ghcr.io/utility-muffin-research-kitchen/mlp1-toolchain:latest}}"
+LABEL="${FFMPEG_LABEL:-MLP1}"
 
 FFMPEG_VERSION=4.4.8
 FFMPEG_SHA256=c73848c4ae283d9eaee7be3b276affbc3543380483555500d0dd2c9b7e1c39c3
@@ -23,7 +24,7 @@ FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-$FFMPEG_VERSION.tar.xz"
 
 SRC_DIR="$APP_DIR/build/ffmpeg-src"
 TARBALL="$SRC_DIR/ffmpeg-$FFMPEG_VERSION.tar.xz"
-OUT="$APP_DIR/build/mlp1/ffmpeg"
+OUT="${FFMPEG_OUT:-$APP_DIR/build/mlp1/ffmpeg}"
 INNER="$APP_DIR/ports/mlp1/build-ffmpeg.sh"
 
 sha256_of() {
@@ -54,7 +55,7 @@ if [ -f "$OUT/stamp" ] && [ "$(cat "$OUT/stamp")" = "$stamp" ]; then
   exit 0
 fi
 
-echo "=== Building FFmpeg $FFMPEG_VERSION for MLP1 ==="
+echo "=== Building FFmpeg $FFMPEG_VERSION for $LABEL ==="
 rm -rf "$OUT"
 mkdir -p "$OUT"
 docker run --rm \

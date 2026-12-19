@@ -458,6 +458,13 @@ static void *disco_meta_worker(void *arg) {
     return NULL;
 }
 
+#if defined(PLATFORM_XYLEM)
+/* Xylem uses PulseAudio for Bluetooth audio; there is no BlueALSA or
+   bluealsa-aplay binary. Leave the name empty so the chip shows "Bluetooth". */
+static void disco_resolve_bt_name(char *out, size_t n) {
+    if (n) out[0] = '\0';
+}
+#else
 /* Best-effort friendly name of the connected Bluetooth audio device, read from
    bluealsa (the same service Disco Boy routes BT audio through, so it reflects
    exactly the device producing sound). Standalone: no dependency on the daemon.
@@ -481,6 +488,7 @@ static void disco_resolve_bt_name(char *out, size_t n) {
     }
     pclose(fp);
 }
+#endif
 
 /* Background worker: poll the daemon for the live audio output + volume every
    ~500ms. Off the UI thread so the blocking socket round-trip can't stall the
@@ -1875,13 +1883,46 @@ static void disco_render_art_only(void) {
 
 /* Power the panel backlight off/on via the same sysfs knob the launcher uses
    (FB_BLANK: 4 = powerdown, 0 = on). bl_power preserves the user's brightness and
-   loong_power won't fight it. Best-effort; the device runs us as root. */
+   loong_power won't fight it. Best-effort; the device runs us as root.
+   RG DS Plus exposes two panels (backlight1 top, backlight0 bottom) instead of
+   /sys/class/backlight/backlight. */
+#if defined(PLATFORM_RGDSPLUS)
+static bool s_bl0_was_on = false;
+
+static void disco_write_bl(const char *path, bool on) {
+    FILE *f = fopen(path, "w");
+    if (!f) return;
+    fputc(on ? '0' : '4', f);
+    fclose(f);
+}
+
+static bool disco_read_bl_on(const char *path) {
+    FILE *f = fopen(path, "r");
+    if (!f) return false;
+    int c = fgetc(f);
+    fclose(f);
+    return c == '0';
+}
+
+static void disco_set_screen(bool on) {
+    disco_write_bl("/sys/class/backlight/backlight1/bl_power", on);
+    if (!on) {
+        s_bl0_was_on = disco_read_bl_on("/sys/class/backlight/backlight0/bl_power");
+        if (s_bl0_was_on)
+            disco_write_bl("/sys/class/backlight/backlight0/bl_power", false);
+    } else if (s_bl0_was_on) {
+        disco_write_bl("/sys/class/backlight/backlight0/bl_power", true);
+        s_bl0_was_on = false;
+    }
+}
+#else
 static void disco_set_screen(bool on) {
     FILE *f = fopen("/sys/class/backlight/backlight/bl_power", "w");
     if (!f) return;
     fputc(on ? '0' : '4', f);
     fclose(f);
 }
+#endif
 
 /* Draw a solid padlock centered at (cx,cy) at brightness `v` (0..255), composed
    from primitives so it needs no glyph font. Everything is fully opaque and drawn

@@ -36,6 +36,8 @@ jobs:
               output.write(f"catastrophe_commit={lock['catastrophe_commit']}\n")
               output.write(f"jawaka_commit={lock['jawaka_commit']}\n")
               output.write(f"toolchain={lock['mlp1_toolchain_image']}\n")
+              output.write(f"xylem_catastrophe_commit={lock['xylem_catastrophe_commit']}\n")
+              output.write(f"xylem_toolchain={lock['xylem_toolchain_image']}\n")
           PY
 
       - name: Checkout pinned Catastrophe
@@ -44,6 +46,13 @@ jobs:
           repository: Utility-Muffin-Research-Kitchen/Catastrophe
           ref: ${{ steps.release-lock.outputs.catastrophe_commit }}
           path: Catastrophe
+
+      - name: Checkout pinned Xylem Catastrophe
+        uses: actions/checkout@v4
+        with:
+          repository: Utility-Muffin-Research-Kitchen/Catastrophe
+          ref: ${{ steps.release-lock.outputs.xylem_catastrophe_commit }}
+          path: Catastrophe-xylem
 
       - name: Checkout pinned Jawaka
         uses: actions/checkout@v4
@@ -63,41 +72,50 @@ jobs:
         working-directory: DiscoBoy
         run: make test-sources
 
-      - name: Build and validate exact MLP1 package
+      - name: Build and validate exact packages
         working-directory: DiscoBoy
         env:
           MLP1_TOOLCHAIN_IMAGE: ${{ steps.release-lock.outputs.toolchain }}
-        run: make package-smoke
+          XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain }}
+          XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
+        run: |
+          make package-smoke-all
+          make dist-pakrat
 
       - name: Audit dynamic dependencies
         working-directory: DiscoBoy
         env:
           TOOLCHAIN: ${{ steps.release-lock.outputs.toolchain }}
+          XYLEM_TOOLCHAIN: ${{ steps.release-lock.outputs.xylem_toolchain }}
         run: |
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE/DiscoBoy/build/mlp1/package/DiscoBoy.pak/bin:/artifact:ro" \
-            "$TOOLCHAIN" \
-            aarch64-buildroot-linux-gnu-readelf -d /artifact/discoboy |
-            tee build/mlp1/READELF.txt
-          grep -F "Shared library: [libSDL2-2.0.so.0]" build/mlp1/READELF.txt
-          grep -F "Shared library: [libasound.so.2]" build/mlp1/READELF.txt
-          grep -F "Shared library: [libavformat.so.58]" build/mlp1/READELF.txt
+          for platform in mlp1 mlp1-xylem rgdsplus-xylem; do
+            image="$TOOLCHAIN"
+            if [ "$platform" != "mlp1" ]; then image="$XYLEM_TOOLCHAIN"; fi
+            docker run --rm \
+              -v "$GITHUB_WORKSPACE/DiscoBoy/build/$platform/package/DiscoBoy.pak/bin:/artifact:ro" \
+              "$image" \
+              bash -c '"$READELF" -d /artifact/discoboy' |
+              tee "build/$platform/READELF.txt"
+            grep -F "Shared library: [libSDL2-2.0.so.0]" "build/$platform/READELF.txt"
+            grep -F "Shared library: [libasound.so.2]" "build/$platform/READELF.txt"
+            grep -F "Shared library: [libavformat.so.58]" "build/$platform/READELF.txt"
+          done
 
       - name: Create draft release
         working-directory: DiscoBoy
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          artifact="build/mlp1/DiscoBoy.pak.zip"
-          checksum_file="build/mlp1/SHA256SUMS"
-          notes="build/mlp1/release-notes.md"
-          sha256sum "$artifact" >"$checksum_file"
+          checksum_file="dist/SHA256SUMS"
+          notes="dist/release-notes.md"
           cp "docs/release-notes-$GITHUB_REF_NAME.md" "$notes"
           printf '\n## SHA-256\n\n```\n' >>"$notes"
           cat "$checksum_file" >>"$notes"
           printf '```\n' >>"$notes"
           gh release create "$GITHUB_REF_NAME" \
-            "$artifact" \
+            "dist/DiscoBoy.pak.zip" \
+            "dist/DiscoBoy.mlp1-xylem.pak.zip" \
+            "dist/DiscoBoy.rgdsplus-xylem.pak.zip" \
             "$checksum_file" \
             --repo "$GITHUB_REPOSITORY" \
             --draft \

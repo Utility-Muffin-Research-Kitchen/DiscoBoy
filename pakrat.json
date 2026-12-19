@@ -24,6 +24,32 @@
           "package-platform",
           "PLATFORM=mlp1"
         ]
+      },
+      {
+        "platform": "mlp1-xylem",
+        "version": "0.2.3",
+        "artifact_name": "DiscoBoy.mlp1-xylem.pak.zip",
+        "install_name": "DiscoBoy.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/mlp1-xylem/package/DiscoBoy.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=mlp1-xylem"
+        ]
+      },
+      {
+        "platform": "rgdsplus-xylem",
+        "version": "0.2.3",
+        "artifact_name": "DiscoBoy.rgdsplus-xylem.pak.zip",
+        "install_name": "DiscoBoy.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/rgdsplus-xylem/package/DiscoBoy.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=rgdsplus-xylem"
+        ]
       }
     ]
   }

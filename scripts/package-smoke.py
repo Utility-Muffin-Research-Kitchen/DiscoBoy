@@ -19,6 +19,9 @@ def elf_dynamic(path: pathlib.Path) -> tuple[list[str], str | None]:
     data = path.read_bytes()
     if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
         fail(f"{path.name} is not a little-endian ELF64 file")
+    machine, = struct.unpack_from("<H", data, 18)
+    if machine != 183:
+        fail(f"{path.name} ELF machine is {machine}, want 183 (AArch64)")
     shoff, = struct.unpack_from("<Q", data, 0x28)
     shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
     sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)]
@@ -60,10 +63,12 @@ def check_ffmpeg_runtime(package: pathlib.Path, binary_path: pathlib.Path) -> No
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate the Disco Boy MLP1 package")
+    parser = argparse.ArgumentParser(description="Validate a Disco Boy package")
     parser.add_argument("--package", required=True)
     parser.add_argument("--archive", required=True)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--platform", default="mlp1",
+                        choices=("mlp1", "mlp1-xylem", "rgdsplus-xylem"))
     args = parser.parse_args()
 
     package = pathlib.Path(args.package)
@@ -79,10 +84,25 @@ def main() -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("pak_version") != args.version:
         fail(f"manifest version {manifest.get('pak_version')!r} != {args.version!r}")
-    if manifest.get("platform") != "mlp1":
-        fail("manifest platform must be mlp1")
+    if manifest.get("platform") != args.platform:
+        fail(f"manifest platform must be {args.platform}")
+    if args.platform.endswith("-xylem"):
+        launch_text = launch_path.read_text(encoding="utf-8")
+        board = args.platform.removesuffix("-xylem")
+        if "@BOARD@" in launch_text:
+            fail("launch.sh still contains unstamped @BOARD@ placeholder")
+        if f'PLATFORM="${{PLATFORM:-{board}}}"' not in launch_text:
+            fail(f"launch.sh must default PLATFORM to {board}")
+        for required in ('XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/xylem/xdg}"',
+                         'WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-1}"'):
+            if required not in launch_text:
+                fail(f"launch.sh missing Xylem fallback: {required}")
     if binary_path.read_bytes()[:4] != b"\x7fELF":
         fail("discoboy is not an ELF binary")
+    needed, _runpath = elf_dynamic(binary_path)
+    for lib in ("libSDL2-2.0.so.0", "libasound.so.2", "libavformat.so.58"):
+        if lib not in needed:
+            fail(f"discoboy missing dynamic dependency {lib}: {needed}")
     check_ffmpeg_runtime(package, binary_path)
     if not archive.is_file():
         fail("archive is missing")
