@@ -136,8 +136,15 @@ make package-platform PLATFORM=mlp1
 ```
 
 `make mlp1` just builds the binary (`ports/mlp1/pak/bin/discoboy`); `package-mlp1`
-assembles the staged pak from `pak/` + the binary. Leaf wires app packaging through
-its own root `make package-platform` / `make stage-app APP=DiscoBoy DEVICE=mlp1`.
+assembles the staged pak from `pak/` + the binary. To try a build on a unit, stage
+it over SSH from the sibling `Leaf` checkout:
+
+```sh
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1/package/DiscoBoy.pak"
+```
+
+That stages to an MLP1 at `10.61.0.1`. Leaf's README lists the other options,
+such as `XYLEM_HOST` and the SSH key.
 
 The FFmpeg fallback compiles against vendored FFmpeg 4.4 public headers
 (`third_party/ffmpeg/include`) and links against small SONAME stub libraries
