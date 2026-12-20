@@ -152,6 +152,17 @@ Each command stages `build/<platform>/package/DiscoBoy.pak`. Run
   4.4.8 libraries build once into `build/xylem/` and package into both boards.
   Run `make package-smoke-xylem` or `make package-smoke-all` to validate them.
 
+To try a Xylem build on a unit, stage it over SSH from the sibling `Leaf`
+checkout:
+
+```sh
+make -C ../Leaf xylem-stage XYLEM_STAGE_FLAGS="--pak $PWD/build/mlp1-xylem/package/DiscoBoy.pak"
+```
+
+For an RG DS Plus, stage `build/rgdsplus-xylem/package/DiscoBoy.pak` and add
+`XYLEM_PLATFORM=rgdsplus`. Leaf's README lists the other options, such as
+`XYLEM_HOST` and the SSH key.
+
 The FFmpeg fallback compiles against vendored FFmpeg 4.4 public headers
 (`third_party/ffmpeg/include`) and links against small SONAME stub libraries
 (`third_party/ffmpeg/stub`). `scripts/build-mlp1-ffmpeg.sh` fetches the pinned
