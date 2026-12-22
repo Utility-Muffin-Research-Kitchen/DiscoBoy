@@ -178,6 +178,6 @@ Common-format decoding uses the public-domain single-header decoders dr_wav /
 dr_mp3 / dr_flac (mackron) and stb_vorbis (Sean Barrett). Other formats decode via
 FFmpeg (LGPL-2.1-or-later), shipped as unmodified shared libraries in the pak's
 `lib/`; its license and the exact source and configure line are in
-`licenses/FFmpeg/`. Transport
+`licenses/FFmpeg/`, next to the licenses of the other parts. Transport
 glyphs are a subset of Material Icons (Apache License 2.0, Google). See
 `pak/res/media-icons.ttf`.

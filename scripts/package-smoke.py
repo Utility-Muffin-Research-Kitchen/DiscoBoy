@@ -52,6 +52,9 @@ def check_ffmpeg_runtime(package: pathlib.Path, binary_path: pathlib.Path) -> No
         fail("missing licenses/FFmpeg/COPYING.LGPLv2.1")
     if not (package / "licenses" / "FFmpeg" / "FFMPEG-SOURCE.txt").is_file():
         fail("missing licenses/FFmpeg/FFMPEG-SOURCE.txt")
+    for name in ("DiscoBoy-MIT", "Catastrophe-MIT", "cJSON-MIT", "MaterialIcons-Apache-2.0"):
+        if not (package / "licenses" / f"{name}.txt").is_file():
+            fail(f"missing licenses/{name}.txt")
     objects = [(binary_path, "$ORIGIN/../lib")] + [(lib_dir / name, "$ORIGIN") for name in sorted(shipped)]
     for path, wanted in objects:
         needed, runpath = elf_dynamic(path)

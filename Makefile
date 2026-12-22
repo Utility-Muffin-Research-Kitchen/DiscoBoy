@@ -73,6 +73,8 @@ package-mlp1: mlp1
 	@cp "$(MLP1_BIN)" "$(MLP1_PACKAGE)/bin/discoboy"
 	@cp $(MLP1_FFMPEG)/lib/*.so.* "$(MLP1_PACKAGE)/lib/"
 	@cp $(MLP1_FFMPEG)/licenses/* "$(MLP1_PACKAGE)/licenses/FFmpeg/"
+	@cp LICENSE "$(MLP1_PACKAGE)/licenses/DiscoBoy-MIT.txt"
+	@cp third_party/licenses/*.txt "$(MLP1_PACKAGE)/licenses/"
 	@echo "=== Packaged: $(MLP1_PACKAGE) ==="
 
 package-mlp1-xylem:
@@ -97,6 +99,8 @@ package-xylem: $(XYLEM_CAT_READY)
 	chmod 755 "$$pkg/bin/discoboy"; \
 	cp $(XYLEM_FFMPEG)/lib/*.so.* "$$pkg/lib/"; \
 	cp $(XYLEM_FFMPEG)/licenses/* "$$pkg/licenses/FFmpeg/"; \
+	cp LICENSE "$$pkg/licenses/DiscoBoy-MIT.txt"; \
+	cp third_party/licenses/*.txt "$$pkg/licenses/"; \
 	echo "=== Packaged: $$pkg ==="
 
 package-archive: package-mlp1
