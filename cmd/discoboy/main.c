@@ -597,6 +597,7 @@ static const char *disco_output_label(void) {
         }
         if (!strcasecmp(o, "HEADSET"))   return "Headphones";
         if (!strcasecmp(o, "HDMI"))      return "HDMI";
+        if (!strcasecmp(o, "USB"))       return "USB-C";   /* Leaf's label for a USB sound card */
         if (!strcasecmp(o, "SPEAKER"))   return "Speaker";
     }
     return "Speaker";
