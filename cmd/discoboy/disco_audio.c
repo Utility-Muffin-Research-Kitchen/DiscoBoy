@@ -15,11 +15,16 @@
 #include <strings.h>
 #include <unistd.h>
 
-/* Output device: BLUETOOTH -> the BlueALSA `bluealsa` ALSA pcm (A2DP straight to
-   the headset); anything else -> ALSA `default` (the PulseAudio plugin, which the
-   daemon routes to speaker / headset / HDMI). The desired output is tracked live
-   from the daemon (disco_audio_set_output) rather than the static launch-time env,
-   so plugging in headphones / connecting BT mid-track re-routes playback. */
+/* Output device: on stock MLP1, BLUETOOTH -> the BlueALSA `bluealsa` ALSA pcm
+   (A2DP straight to the headset); anything else -> ALSA `default` (the PulseAudio
+   plugin, which the daemon routes to speaker / headset / HDMI). On Xylem there is
+   no BlueALSA: Bluetooth headphones are just another PulseAudio default sink, so
+   ALSA `default` handles every output without reopening the PCM. */
+#if defined(PLATFORM_XYLEM)
+static const char *disco__device_for(int bt) { (void)bt; return "default"; }
+
+static int disco__env_is_bt(void) { return 0; }
+#else
 static const char *disco__device_for(int bt) { return bt ? "bluealsa" : "default"; }
 
 static int disco__env_is_bt(void) {
@@ -27,6 +32,7 @@ static int disco__env_is_bt(void) {
     if (!o || !o[0]) o = getenv("UMRK_AUDIO_OUTPUT");
     return (o && strcasecmp(o, "BLUETOOTH") == 0) ? 1 : 0;
 }
+#endif
 
 /* ---- decoder abstraction: WAV / MP3 / FLAC / OGG behind a uniform S16 read ----
    Each backend is a single-header decoder vendored under third_party/. We pick one
@@ -223,8 +229,12 @@ void disco_audio_set_volume(int percent) {
 
 /* name: SPEAKER / HEADSET / HDMI / BLUETOOTH (case-insensitive). */
 void disco_audio_set_output(const char *name) {
+#if defined(PLATFORM_XYLEM)
+    (void)name;
+#else
     int bt = (name && strcasecmp(name, "BLUETOOTH") == 0) ? 1 : 0;
     if (bt != s_desired_bt) { s_desired_bt = bt; s_reopen = 1; }
+#endif
 }
 
 /* Seek by delta_seconds relative to the current position (clamped to the track). */

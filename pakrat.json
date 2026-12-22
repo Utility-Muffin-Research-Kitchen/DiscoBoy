@@ -3,7 +3,7 @@
   "id": "org.umrk.discoboy",
   "name": "Disco Boy",
   "summary": "Play music from either SD card with cover art, queue controls, and Leaf audio routing.",
-  "description": "A Catastrophe-native music player for Leaf on the Miniloong Pocket 1. Browse artists, albums, and folders across both SD cards, play common music formats, and keep audio routed through the same output Leaf is using.",
+  "description": "A Catastrophe-native music player for Leaf. Browse artists, albums, and folders across both SD cards, play common music formats, and keep audio routed through the same output Leaf is using.",
   "author": "Utility Muffin Research Kitchen",
   "repo_url": "https://github.com/Utility-Muffin-Research-Kitchen/DiscoBoy",
   "categories": [
@@ -23,6 +23,32 @@
           "make",
           "package-platform",
           "PLATFORM=mlp1"
+        ]
+      },
+      {
+        "platform": "mlp1-xylem",
+        "version": "0.2.3",
+        "artifact_name": "DiscoBoy.mlp1-xylem.pak.zip",
+        "install_name": "DiscoBoy.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/mlp1-xylem/package/DiscoBoy.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=mlp1-xylem"
+        ]
+      },
+      {
+        "platform": "rgdsplus-xylem",
+        "version": "0.2.3",
+        "artifact_name": "DiscoBoy.rgdsplus-xylem.pak.zip",
+        "install_name": "DiscoBoy.pak",
+        "runtime_manifest_path": "pak.json",
+        "package_dir": "build/rgdsplus-xylem/package/DiscoBoy.pak",
+        "build_command": [
+          "make",
+          "package-platform",
+          "PLATFORM=rgdsplus-xylem"
         ]
       }
     ]

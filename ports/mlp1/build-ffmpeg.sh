@@ -11,10 +11,10 @@
 # stream avformat_find_stream_info probes with the mjpeg and png decoders.
 set -euo pipefail
 
-TC=/opt/mlp1-toolchain
+TC="${TOOLCHAIN_DIR:-/opt/mlp1-toolchain}"
 export PATH="$TC/bin:$PATH"
-SYSROOT="$TC/aarch64-buildroot-linux-gnu/sysroot"
-CROSS=aarch64-buildroot-linux-gnu-
+SYSROOT="${SYSROOT:-$TC/aarch64-buildroot-linux-gnu/sysroot}"
+CROSS="${CROSS_COMPILE:-aarch64-buildroot-linux-gnu-}"
 WORK=/tmp/ffmpeg-build
 LIBS=(libavformat.so.58 libavcodec.so.58 libavutil.so.56 libswresample.so.3)
 
