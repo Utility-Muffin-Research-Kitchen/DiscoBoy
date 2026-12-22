@@ -13,7 +13,7 @@
 #include <stdbool.h>
 
 typedef struct {
-    char output[16];   /* "SPEAKER" / "HEADSET" / "HDMI" / "BLUETOOTH", or "" */
+    char output[16];   /* "SPEAKER" / "HEADSET" / "HDMI" / "BLUETOOTH" / "USB", or "" */
     int  volume;       /* 0-100, or -1 if unknown */
     bool ok;
 } disco_audio_status;
