@@ -28,6 +28,7 @@
 
 #include "disco_audio.h"
 #include "disco_ff.h"
+#include "disco_inhibit.h"
 #include "disco_meta.h"
 #include "disco_sources.h"
 #include "disco_status.h"
@@ -168,6 +169,11 @@ static pthread_mutex_t g_status_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t       g_poll_thread;
 static bool            g_poll_running = false;
 static volatile bool   g_poll_stop = false;
+
+/* Whether music plays, for the worker's keep-awake lease. The UI thread sets it after
+   auto-advance, so it stays true from one track to the next: a gap would drop the
+   lease, and with the screen already off the daemon then sleeps at once. */
+static volatile bool   g_playing = false;
 
 /* L2/R2 hold-to-scrub: triggers don't auto-repeat, so we seek on a timer while held */
 static int      g_scrub = 0;               /* -1 back, +1 forward, 0 idle */
@@ -491,8 +497,9 @@ static void disco_resolve_bt_name(char *out, size_t n) {
 #endif
 
 /* Background worker: poll the daemon for the live audio output + volume every
-   ~500ms. Off the UI thread so the blocking socket round-trip can't stall the
-   render loop — that periodic stall was a visible hitch in the marquee scroll. */
+   ~500ms, and hold its keep-awake lease while music plays. Off the UI thread so the
+   blocking socket round-trip can't stall the render loop — that periodic stall was a
+   visible hitch in the marquee scroll. */
 static void *disco_status_worker(void *arg) {
     (void)arg;
     while (!g_poll_stop) {
@@ -523,8 +530,10 @@ static void *disco_status_worker(void *arg) {
             }
             if (as.volume >= 0) { g_volume = as.volume; disco_audio_set_volume(as.volume); }
         }
+        disco_inhibit_update(g_playing);
         for (int i = 0; i < 10 && !g_poll_stop; i++) usleep(50 * 1000);  /* ~500ms, responsive stop */
     }
+    disco_inhibit_update(false);
     return NULL;
 }
 
@@ -2165,7 +2174,10 @@ int main(int argc, char *argv[]) {
             cat_request_frame_in(40);   /* keep ticking while held */
         }
 
-        if (disco_audio_finished()) disco_next(true);
+        /* is_playing first: a track that ends between the two calls is no gap */
+        bool playing = disco_audio_is_playing();
+        if (disco_audio_finished()) { disco_next(true); playing = disco_audio_is_playing(); }
+        g_playing = playing;
         if (g.now_playing >= 0 && disco_audio_is_playing()) cat_request_frame_in(500);
         if (!g_meta_done) cat_request_frame_in(250);   /* refresh as metadata fills in */
 

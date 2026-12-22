@@ -95,6 +95,10 @@ powers off and every button is ignored, so the player can ride in a pocket witho
 skipping tracks or pausing. Music (and auto-advance to the next track) keeps playing.
 Click the stick again to wake the screen and unlock.
 
+**Auto Sleep.** While music plays, Leaf's **Auto Sleep** and a tap on the power button
+turn off the screen but don't put the device to sleep, so the music goes on. When you
+pause, quit, or reach the end of the queue, the device can sleep again.
+
 On the now-playing screen the transport is a full row - skip-prev / rewind /
 play-pause / forward / skip-next, with shuffle and repeat below; there L1 / R1 are
 previous / next track and L2 / R2 hold to seek. The now-playing screen has no hint
