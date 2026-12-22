@@ -39,7 +39,8 @@ LDFLAGS  := -L$(SYSROOT)/usr/lib -lSDL2 -lSDL2_ttf -lSDL2_image -lasound -lm -lp
 # includes only the declaration side of each header (stb_vorbis via HEADER_ONLY).
 # Only main.c depends on the board define; all other objects can be shared via COMMON_OBJDIR.
 OBJ := $(OBJDIR)/main.o $(COMMON_OBJDIR)/disco_audio.o $(COMMON_OBJDIR)/disco_ff.o \
-       $(COMMON_OBJDIR)/disco_meta.o $(COMMON_OBJDIR)/disco_status.o \
+       $(COMMON_OBJDIR)/disco_inhibit.o $(COMMON_OBJDIR)/disco_meta.o \
+       $(COMMON_OBJDIR)/disco_status.o \
        $(COMMON_OBJDIR)/disco_sources.o $(COMMON_OBJDIR)/dr_wav_impl.o \
        $(COMMON_OBJDIR)/dr_mp3_impl.o $(COMMON_OBJDIR)/dr_flac_impl.o \
        $(COMMON_OBJDIR)/stb_vorbis.o $(COMMON_OBJDIR)/cJSON.o
@@ -57,6 +58,8 @@ $(COMMON_OBJDIR)/disco_audio.o: $(SRC)/disco_audio.c | $(COMMON_OBJDIR)
 	$(CC) $(COMMON_APP_CFLAGS) -c -o $@ $<
 $(COMMON_OBJDIR)/disco_ff.o: $(SRC)/disco_ff.c | $(COMMON_OBJDIR)
 	$(CC) $(COMMON_APP_CFLAGS) $(FF_INC) -c -o $@ $<
+$(COMMON_OBJDIR)/disco_inhibit.o: $(SRC)/disco_inhibit.c | $(COMMON_OBJDIR)
+	$(CC) $(COMMON_APP_CFLAGS) -c -o $@ $<
 $(COMMON_OBJDIR)/disco_meta.o: $(SRC)/disco_meta.c | $(COMMON_OBJDIR)
 	$(CC) $(COMMON_APP_CFLAGS) -c -o $@ $<
 $(COMMON_OBJDIR)/disco_status.o: $(SRC)/disco_status.c | $(COMMON_OBJDIR)
