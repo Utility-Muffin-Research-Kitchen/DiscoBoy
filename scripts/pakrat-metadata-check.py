@@ -7,7 +7,6 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SHA_IMAGE = re.compile(r"^[a-z0-9./_-]+(?:\.[a-z0-9./_-]+)*@sha256:[a-f0-9]{64}$")
 EXPECTED_PACKAGES = (
-    ("mlp1", "DiscoBoy.pak.zip"),
     ("mlp1-xylem", "DiscoBoy.mlp1-xylem.pak.zip"),
     ("rgdsplus-xylem", "DiscoBoy.rgdsplus-xylem.pak.zip"),
 )

@@ -126,13 +126,13 @@ package-archive-xylem: package-mlp1-xylem package-rgdsplus-xylem
 		--package "build/rgdsplus-xylem/package/DiscoBoy.pak" \
 		--archive "dist/DiscoBoy.rgdsplus-xylem.pak.zip"
 
-dist-pakrat: package-archive package-archive-xylem
+# What a release publishes. The stock package is no longer released.
+dist-pakrat: package-archive-xylem
 	@mkdir -p dist
-	@cp "$(MLP1_ARCHIVE)" "dist/DiscoBoy.pak.zip"
 	@(cd dist && if command -v sha256sum >/dev/null 2>&1; then \
-		sha256sum DiscoBoy.pak.zip DiscoBoy.mlp1-xylem.pak.zip DiscoBoy.rgdsplus-xylem.pak.zip; \
+		sha256sum DiscoBoy.mlp1-xylem.pak.zip DiscoBoy.rgdsplus-xylem.pak.zip; \
 	else \
-		shasum -a 256 DiscoBoy.pak.zip DiscoBoy.mlp1-xylem.pak.zip DiscoBoy.rgdsplus-xylem.pak.zip; \
+		shasum -a 256 DiscoBoy.mlp1-xylem.pak.zip DiscoBoy.rgdsplus-xylem.pak.zip; \
 	fi) | tee dist/SHA256SUMS
 
 package-smoke: package-archive
