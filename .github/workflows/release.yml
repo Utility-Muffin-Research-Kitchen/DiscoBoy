@@ -75,25 +75,21 @@ jobs:
       - name: Build and validate exact packages
         working-directory: DiscoBoy
         env:
-          MLP1_TOOLCHAIN_IMAGE: ${{ steps.release-lock.outputs.toolchain }}
           XYLEM_IMAGE: ${{ steps.release-lock.outputs.xylem_toolchain }}
           XYLEM_CATASTROPHE_DIR: ${{ github.workspace }}/Catastrophe-xylem
         run: |
-          make package-smoke-all
+          make package-smoke-xylem
           make dist-pakrat
 
       - name: Audit dynamic dependencies
         working-directory: DiscoBoy
         env:
-          TOOLCHAIN: ${{ steps.release-lock.outputs.toolchain }}
           XYLEM_TOOLCHAIN: ${{ steps.release-lock.outputs.xylem_toolchain }}
         run: |
-          for platform in mlp1 mlp1-xylem rgdsplus-xylem; do
-            image="$TOOLCHAIN"
-            if [ "$platform" != "mlp1" ]; then image="$XYLEM_TOOLCHAIN"; fi
+          for platform in mlp1-xylem rgdsplus-xylem; do
             docker run --rm \
               -v "$GITHUB_WORKSPACE/DiscoBoy/build/$platform/package/DiscoBoy.pak/bin:/artifact:ro" \
-              "$image" \
+              "$XYLEM_TOOLCHAIN" \
               bash -c '"$READELF" -d /artifact/discoboy' |
               tee "build/$platform/READELF.txt"
             grep -F "Shared library: [libSDL2-2.0.so.0]" "build/$platform/READELF.txt"
@@ -113,7 +109,6 @@ jobs:
           cat "$checksum_file" >>"$notes"
           printf '```\n' >>"$notes"
           gh release create "$GITHUB_REF_NAME" \
-            "dist/DiscoBoy.pak.zip" \
             "dist/DiscoBoy.mlp1-xylem.pak.zip" \
             "dist/DiscoBoy.rgdsplus-xylem.pak.zip" \
             "$checksum_file" \

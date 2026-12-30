@@ -29,10 +29,13 @@ either way:
   install finishes.
 - **Manually:** download the archive for your device from the
   [latest release](https://github.com/Utility-Muffin-Research-Kitchen/DiscoBoy/releases/latest)
-  (`DiscoBoy.pak.zip` for stock `mlp1`, `DiscoBoy.mlp1-xylem.pak.zip` for
-  `mlp1-xylem`, or `DiscoBoy.rgdsplus-xylem.pak.zip` for `rgdsplus-xylem`),
-  unzip it, copy the `DiscoBoy.pak` folder into `Apps/<board>/` on your SD card,
-  and run **System -> Rescan Library**.
+  (`DiscoBoy.mlp1-xylem.pak.zip` for the Miniloong Pocket 1, or
+  `DiscoBoy.rgdsplus-xylem.pak.zip` for the RG DS Plus), unzip it, copy the
+  `DiscoBoy.pak` folder into `Apps/<board>/` on your SD card, and run
+  **System -> Rescan Library**.
+
+Both need Leaf 1.0. Leaf 0.14 gets no more updates; its last version of Disco Boy
+is [0.2.3](https://github.com/Utility-Muffin-Research-Kitchen/DiscoBoy/releases/tag/v0.2.3).
 
 Put music under `Music/` on either SD card (see [Music location](#music-location)).
 
@@ -144,8 +147,8 @@ make package-platform PLATFORM=rgdsplus-xylem
 ```
 
 Each command stages `build/<platform>/package/DiscoBoy.pak`. Run
-`make dist-pakrat` to build all three ZIP archives under `dist/` with
-`dist/SHA256SUMS`.
+`make dist-pakrat` to build the two ZIP archives of a release under `dist/` with
+`dist/SHA256SUMS`. The stock `mlp1` package is no longer released.
 
 - The stock `mlp1` build uses `mlp1-toolchain` and expects sibling `DiscoBoy`,
   `Catastrophe`, and `Jawaka` checkouts. `make mlp1` builds the binary
