@@ -24,9 +24,9 @@ endif
 
 .PHONY: package-platform package-mlp1 package-mlp1-xylem package-rgdsplus-xylem package-xylem \
         package-archive package-archive-xylem dist-pakrat package-smoke package-smoke-xylem \
-        package-smoke-all mlp1 test test-sources pakrat-metadata-check clean
+        package-smoke-all mlp1 test test-sources test-inhibit pakrat-metadata-check clean
 
-test: test-sources pakrat-metadata-check
+test: test-sources test-inhibit pakrat-metadata-check
 
 test-sources:
 	$(CC) -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -Werror \
@@ -34,6 +34,16 @@ test-sources:
 		-o /tmp/discoboy-sources-test
 	/tmp/discoboy-sources-test
 	rm -f /tmp/discoboy-sources-test
+
+# cJSON comes with the pinned Catastrophe, as in the Xylem build
+test-inhibit: $(XYLEM_CAT_READY)
+	@mkdir -p build/test
+	$(CC) -std=c11 -w -c "$(XYLEM_CATASTROPHE_DIR)/include/cjson/cJSON.c" -o build/test/cJSON.o
+	$(CC) -std=c11 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -Wall -Wextra -Werror -pthread \
+		-Icmd/discoboy -I"$(XYLEM_CATASTROPHE_DIR)/include/cjson" \
+		cmd/discoboy/disco_inhibit.c cmd/discoboy/disco_inhibit_test.c build/test/cJSON.o \
+		-lm -o build/test/disco-inhibit-test
+	build/test/disco-inhibit-test
 
 pakrat-metadata-check:
 	@python3 scripts/pakrat-metadata-check.py
