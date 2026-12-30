@@ -12,10 +12,13 @@ Rat.
   headphones.
 - Show USB-C headphones as **USB-C**. Before, the now-playing screen said
   **Speaker**.
+- Keep playing with **Auto Sleep** on. While music plays, the device stays awake
+  and only the screen turns off, also when you tap the power button or close the
+  lid of the RG DS Plus.
 - Turn off both screens of the RG DS Plus with pocket lock. The bottom one comes
   back on afterwards only if it was on.
 
-On Leaf 0.14 nothing changes, and Pak Rat keeps offering 0.2.3 there.
+On Leaf 0.14, Pak Rat keeps offering 0.2.3.
 
 ## Installing by hand
 
