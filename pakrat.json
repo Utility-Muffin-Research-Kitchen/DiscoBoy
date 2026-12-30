@@ -14,7 +14,7 @@
     "packages": [
       {
         "platform": "mlp1",
-        "version": "0.2.3",
+        "version": "0.2.4",
         "artifact_name": "DiscoBoy.pak.zip",
         "install_name": "DiscoBoy.pak",
         "runtime_manifest_path": "pak.json",
@@ -27,7 +27,7 @@
       },
       {
         "platform": "mlp1-xylem",
-        "version": "0.2.3",
+        "version": "0.2.4",
         "artifact_name": "DiscoBoy.mlp1-xylem.pak.zip",
         "install_name": "DiscoBoy.pak",
         "runtime_manifest_path": "pak.json",
@@ -40,7 +40,7 @@
       },
       {
         "platform": "rgdsplus-xylem",
-        "version": "0.2.3",
+        "version": "0.2.4",
         "artifact_name": "DiscoBoy.rgdsplus-xylem.pak.zip",
         "install_name": "DiscoBoy.pak",
         "runtime_manifest_path": "pak.json",
